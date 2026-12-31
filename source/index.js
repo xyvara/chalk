@@ -170,12 +170,11 @@ const createStyler = (open, close, parent) => {
 };
 
 const createBuilder = (self, _styler, _isEmpty) => {
-	// Single argument is hot path, implicit coercion is faster than anything
 	const builder = (...arguments_) => {
 		// eslint-disable-next-line unicorn/prefer-ternary -- A ternary here would have to nest the two- and three-argument cases inside it, which `unicorn/no-nested-ternary` rejects in turn.
 		if (arguments_.length === 1) {
-			// eslint-disable-next-line no-implicit-coercion
-			return applyStyle(builder, '' + arguments_[0]);
+			// The template literal matches `Array#join` coercion (`null` and `undefined` become empty, objects use `toString`), so a single argument converts the same way as multiple arguments. `'' + value` would use the default hint and prefer `valueOf`.
+			return applyStyle(builder, `${arguments_[0] ?? ''}`);
 		}
 
 		// The template literal matches `Array#join` coercion (`null` and `undefined` become empty, objects use `toString`) while being faster.
